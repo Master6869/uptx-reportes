@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F7F5F1;
+    color: #282521;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Clases institucionales normalizadas según guía del PDF */
+.btn-primary {
+  @apply min-h-[48px] px-6 py-2.5 bg-[#A7250D] hover:bg-[#8B1F0B] active:bg-[#721908] text-white font-medium rounded-[12px] transition-colors inline-flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:pointer-events-none;
+}
+
+.btn-secondary {
+  @apply min-h-[48px] px-6 py-2.5 bg-white hover:bg-[#F2EFE9] text-[#282521] border border-[#E3DED5] font-medium rounded-[12px] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none;
+}
+
+.card-uptx {
+  @apply bg-white border border-[#E3DED5] rounded-[12px] p-6 shadow-sm;
+}
+
+.input-uptx {
+  @apply w-full min-h-[48px] px-4 py-2 bg-white border border-[#E3DED5] rounded-[10px] text-[#282521] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A7250D] focus:border-transparent transition-all;
+}
+
+.select-uptx {
+  @apply w-full min-h-[48px] px-4 py-2 bg-white border border-[#E3DED5] rounded-[10px] text-[#282521] focus:outline-none focus:ring-2 focus:ring-[#A7250D] focus:border-transparent transition-all;
+}
