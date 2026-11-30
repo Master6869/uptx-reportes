@@ -30,13 +30,13 @@ export const FormReporteView: React.FC<FormReporteProps> = ({ initialData, onNav
     // Cargar ubicaciones de la carrera
     fetch(`/api/public/ubicaciones?carrera_id=${carreraSeleccionada.id}`)
       .then((r) => r.json())
-      .then((data) => {
+      .then((data: Ubicacion[]) => {
         setUbicaciones(data);
-        if (data.length > 0 && !ubicacionId) {
-          // Seleccionar laboratorio 2 por defecto si existe (como en el prototipo)
-          const lab2 = data.find((u: Ubicacion) => u.nombre.includes('Laboratorio de cómputo 2') || u.nombre.includes('Laboratorio 2'));
-          setUbicacionId(lab2 ? lab2.id : data[0].id);
-        }
+        setUbicacionId((actual: string) =>
+          data.some((ubicacion) => ubicacion.id === actual)
+            ? actual
+            : ''
+        );
       });
 
     // Cargar catálogo de inventario reportable

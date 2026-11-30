@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { db, initDatabase } from './db.js';
+import { db, initDatabase, ensureInstitutionalLocations } from './db.js';
 
 export function runSeed() {
   console.log('🌱 Inicializando esquema y sembrando datos UPTx...');
@@ -65,6 +65,8 @@ export function runSeed() {
   insertUbicacion.run('ub-almacen', 'car-ti', 'Almacén General TI', 'Edificio A');
 
   // 5. Categorías
+  ensureInstitutionalLocations();
+
   const insertCategoria = db.prepare(`
     INSERT INTO categorias (id, nombre, tipo_activo)
     VALUES (?, ?, ?)

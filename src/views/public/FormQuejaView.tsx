@@ -21,10 +21,11 @@ export const FormQuejaView: React.FC<FormQuejaProps> = ({ onNav }) => {
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
+    setUbicacionId('');
     if (!carreraSeleccionada) return;
     fetch(`/api/public/ubicaciones?carrera_id=${carreraSeleccionada.id}`)
       .then((r) => r.json())
-      .then((data) => setUbicaciones(data));
+      .then((data: Ubicacion[]) => setUbicaciones(data));
   }, [carreraSeleccionada]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -93,8 +94,9 @@ export const FormQuejaView: React.FC<FormQuejaProps> = ({ onNav }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#282521] mb-1.5">Ubicación relacionada (opcional)</label>
+              <label htmlFor="queja-ubicacion" className="block text-xs font-semibold text-[#282521] mb-1.5">Ubicación relacionada (opcional)</label>
               <select
+                id="queja-ubicacion"
                 value={ubicacionId}
                 onChange={(e) => setUbicacionId(e.target.value)}
                 className="select-uptx text-sm"

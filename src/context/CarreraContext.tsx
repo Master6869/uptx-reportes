@@ -19,12 +19,10 @@ export const CarreraProvider: React.FC<{ children: React.ReactNode }> = ({ child
     fetch('/api/public/carreras')
       .then((res) => res.json())
       .then((data: Carrera[]) => {
-        setCarreras(data);
-        if (data && data.length > 0) {
-          // Por defecto seleccionar Tecnologías de la Información como en el diseño del PDF
-          const ti = data.find((c) => c.codigo === 'TI') || data[0];
-          setCarreraSeleccionada(ti);
-        }
+        // La beta incluye únicamente la carrera con ubicaciones confirmadas.
+        const carrerasBeta = data.filter((c) => c.codigo === 'TI');
+        setCarreras(carrerasBeta);
+        setCarreraSeleccionada(carrerasBeta[0] || null);
       })
       .catch((err) => console.error('Error cargando carreras:', err))
       .finally(() => setLoading(false));

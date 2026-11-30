@@ -24,7 +24,7 @@ export const PortalInicioView: React.FC<PortalInicioProps> = ({ onNav }) => {
           </h1>
 
           <p className="text-base sm:text-lg text-[#6E6B65] max-w-xl leading-relaxed">
-            Comunica una queja o reporta una falla. Conserva tu folio y consulta cómo avanza la atención.
+            Con Fixly, comunica una queja o reporta una falla. Conserva tu folio y consulta cómo avanza la atención.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 pt-2">

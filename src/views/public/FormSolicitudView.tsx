@@ -130,32 +130,35 @@ export const FormSolicitudView: React.FC<FormSolicitudProps> = ({ onNav }) => {
                 type="text"
                 value={solicitanteNombre}
                 onChange={(e) => setSolicitanteNombre(e.target.value)}
-                placeholder="Ej: Prof. Juan Pérez"
+                placeholder="Ej: Juan Pérez"
                 required
                 className="input-uptx text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#282521] mb-1.5">Correo institucional</label>
+              <label htmlFor="solicitud-email" className="block text-xs font-semibold text-[#282521] mb-1.5">
+                {solicitanteTipo === 'DOCENTE' ? 'Correo institucional' : 'Correo personal'}
+              </label>
               <input
+                id="solicitud-email"
                 type="email"
+                autoComplete="email"
                 value={solicitanteEmail}
                 onChange={(e) => setSolicitanteEmail(e.target.value)}
-                placeholder="juan.perez@uptlax.edu.mx"
+                placeholder={solicitanteTipo === 'DOCENTE' ? 'juan.perez@uptlax.edu.mx' : 'juan.perez@gmail.com'}
                 className="input-uptx text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#282521] mb-1.5">Rol en universidad</label>
+              <label htmlFor="solicitud-rol" className="block text-xs font-semibold text-[#282521] mb-1.5">Rol en universidad</label>
               <select
+                id="solicitud-rol"
                 value={solicitanteTipo}
                 onChange={(e) => setSolicitanteTipo(e.target.value)}
                 className="select-uptx text-sm"
               >
                 <option value="DOCENTE">Docente</option>
                 <option value="ESTUDIANTE">Estudiante</option>
-                <option value="LABORATORISTA">Laboratorista</option>
-                <option value="ADMINISTRATIVO">Personal Administrativo</option>
               </select>
             </div>
           </div>
