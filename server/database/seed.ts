@@ -249,6 +249,7 @@ export function runSeed() {
     'INVENTARIO', 'inv-con-hojas', 'CON-HOJAS-BLAN', 'WARNING', '2026-10-07 09:00:00'
   );
 
+  ensureInstitutionalLocations();
   console.log('✅ Base de datos sembrada con éxito con datos exactos del prototipo UPTx!');
 }
 

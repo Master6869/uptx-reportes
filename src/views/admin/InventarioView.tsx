@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useCarrera } from '../../context/CarreraContext';
+import { Ubicacion } from '../../types';
 import { Badge } from '../../components/common/Badge';
 import { Search, RefreshCw, Plus, ArrowLeftRight } from 'lucide-react';
 
@@ -25,6 +26,23 @@ export const InventarioView: React.FC<InventarioProps> = ({ onNav }) => {
   const [nuevoTipo, setNuevoTipo] = useState('EQUIPO');
   const [nuevoStock, setNuevoStock] = useState(1);
   const [nuevoStockMin, setNuevoStockMin] = useState(0);
+  const [ubicaciones, setUbicaciones] = useState<Ubicacion[]>([]);
+  const [nuevaUbicacion, setNuevaUbicacion] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setNuevaUbicacion('');
+    setUbicaciones([]);
+    if (!carreraSeleccionada) return;
+    fetch(`/api/public/ubicaciones?carrera_id=${carreraSeleccionada.id}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error('No se pudieron cargar las ubicaciones');
+        return res.json();
+      })
+      .then((data: Ubicacion[]) => setUbicaciones(data))
+      .catch((error) => { if (error.name !== 'AbortError') console.error(error); });
+    return () => controller.abort();
+  }, [carreraSeleccionada]);
 
   // Form states para movimiento
   const [movItemId, setMovItemId] = useState('');
@@ -58,7 +76,7 @@ export const InventarioView: React.FC<InventarioProps> = ({ onNav }) => {
 
   const handleCrearItem = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nuevoCodigo || !nuevoNombre) return;
+    if (!nuevoCodigo || !nuevoNombre || !nuevaUbicacion) return;
 
     try {
       const res = await fetch('/api/inventario', {
@@ -73,7 +91,7 @@ export const InventarioView: React.FC<InventarioProps> = ({ onNav }) => {
           tipo_activo: nuevoTipo,
           categoria_id: nuevoTipo === 'EQUIPO' ? 'cat-av' : nuevoTipo === 'MOBILIARIO' ? 'cat-mob' : 'cat-mat',
           carrera_id: carreraSeleccionada?.id,
-          ubicacion_id: 'ub-lab2',
+          ubicacion_id: nuevaUbicacion,
           stock_inicial: Number(nuevoStock),
           stock_minimo: Number(nuevoStockMin),
         }),
@@ -83,7 +101,11 @@ export const InventarioView: React.FC<InventarioProps> = ({ onNav }) => {
         setModalNuevoItem(false);
         setNuevoCodigo('');
         setNuevoNombre('');
+        setNuevaUbicacion('');
         cargarInventario();
+      } else {
+        const error = await res.json();
+        alert(error.error || 'No se pudo registrar el activo');
       }
     } catch (err) {
       console.error(err);
@@ -293,6 +315,13 @@ export const InventarioView: React.FC<InventarioProps> = ({ onNav }) => {
                   <option value="MOBILIARIO">Mobiliario de aula/laboratorio</option>
                   <option value="MATERIAL">Material / Conector</option>
                   <option value="CONSUMIBLE">Consumible</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="activo-ubicacion" className="block text-xs font-semibold text-[#282521]">Ubicación *</label>
+                <select id="activo-ubicacion" value={nuevaUbicacion} onChange={(e) => setNuevaUbicacion(e.target.value)} required className="select-uptx text-sm">
+                  <option value="">Selecciona una ubicación</option>
+                  {ubicaciones.map((ubicacion) => <option key={ubicacion.id} value={ubicacion.id}>{ubicacion.nombre}</option>)}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-3">

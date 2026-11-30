@@ -146,6 +146,11 @@ router.post('/', (req: Request, res: Response) => {
 
   const id = 'inv-' + crypto.randomUUID();
 
+  const ubicacion = db.prepare('SELECT id FROM ubicaciones WHERE id = ? AND carrera_id = ? AND activo = 1').get(ubicacion_id, carrera_id);
+  if (!ubicacion) {
+    return res.status(400).json({ error: 'Selecciona una ubicación vigente de la carrera.' });
+  }
+
   try {
     const tx = db.transaction(() => {
       db.prepare(`

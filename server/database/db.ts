@@ -45,6 +45,18 @@ export function ensureInstitutionalLocations() {
     ]) {
       insert.run({ clave, nombre });
     }
+    // Distribución de ejemplo autorizada para la beta, solo en activos con ubicación antigua.
+    const activos = db.prepare(`
+      SELECT i.id, i.carrera_id FROM inventario i
+      JOIN ubicaciones u ON u.id = i.ubicacion_id
+      JOIN carreras c ON c.id = i.carrera_id
+      WHERE c.codigo = 'TI' AND u.activo = 0 ORDER BY i.codigo_patrimonial
+    `).all() as { id: string; carrera_id: string }[];
+    const claves = ['cisco', 'open-code', 'mac', 'planta-baja', 'planta-alta'];
+    const actualizar = db.prepare('UPDATE inventario SET ubicacion_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?');
+    activos.forEach((activo, index) => {
+      actualizar.run(`ub-${activo.carrera_id}-beta-${claves[index % claves.length]}`, activo.id);
+    });
   })();
 }
 
