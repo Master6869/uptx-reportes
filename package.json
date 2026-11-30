@@ -10,6 +10,7 @@
     "dev:client": "vite",
     "seed": "tsx server/database/seed.ts",
     "build": "tsc && vite build",
+    "start": "tsx server/index.ts",
     "preview": "vite preview"
   },
   "dependencies": {
