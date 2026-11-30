@@ -20,6 +20,7 @@ import { AdminLayout } from './components/layout/AdminLayout';
 import { DashboardView } from './views/admin/DashboardView';
 import { CasosBandejaView } from './views/admin/CasosBandejaView';
 import { DetalleCasoView } from './views/admin/DetalleCasoView';
+import { DetalleQuejaView } from './views/admin/DetalleQuejaView';
 import { InventarioView } from './views/admin/InventarioView';
 import { FichaObjetoView } from './views/admin/FichaObjetoView';
 import { AlertasView } from './views/admin/AlertasView';
@@ -77,7 +78,8 @@ const MainApp: React.FC = () => {
         {activeTab === 'resumen' && <DashboardView onNav={handleNav} />}
         {activeTab === 'casos' && <CasosBandejaView onNav={handleNav} />}
         {activeTab === 'solicitudes' && <SolicitudesAdminView onNav={handleNav} />}
-        {activeTab === 'detalle-caso' && (
+        {activeTab === 'detalle-caso' && viewData?.tipo_caso === 'QUEJA' && <DetalleQuejaView id={viewData.id} onNav={handleNav} />}
+        {activeTab === 'detalle-caso' && viewData?.tipo_caso !== 'QUEJA' && (
           <DetalleCasoView
             id={viewData?.id}
             folio={viewData?.folio}

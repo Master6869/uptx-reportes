@@ -15,10 +15,12 @@ export const CasosBandejaView: React.FC<CasosBandejaProps> = ({ onNav }) => {
   const [filtroTipo, setFiltroTipo] = useState('Todos los tipos');
   const [reportes, setReportes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const cargarCasos = () => {
     if (!carreraSeleccionada) return;
     setLoading(true);
+    setError('');
 
     const params = new URLSearchParams();
     params.set('carrera_id', carreraSeleccionada.id);
@@ -26,16 +28,27 @@ export const CasosBandejaView: React.FC<CasosBandejaProps> = ({ onNav }) => {
     if (filtroEstado !== 'Todos los estados') params.set('estado', filtroEstado);
     if (filtroTipo !== 'Todos los tipos') params.set('tipo', filtroTipo);
 
-    fetch(`/api/reportes?${params.toString()}`, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem('uptx_token')}`,
-      },
-    })
-      .then((r) => r.json())
-      .then((data) => {
-        setReportes(Array.isArray(data) ? data : []);
+    const headers = { Authorization: `Bearer ${localStorage.getItem('uptx_token')}` };
+    const quejaParams = new URLSearchParams(params);
+    quejaParams.delete('tipo');
+    const estadosQueja: Record<string, string> = { RECIBIDO: 'RECIBIDA', RESUELTO: 'RESUELTA', CERRADO: 'CERRADA' };
+    if (estadosQueja[filtroEstado]) quejaParams.set('estado', estadosQueja[filtroEstado]);
+    const cargar = async (url: string) => {
+      const response = await fetch(url, { headers });
+      if (!response.ok) throw new Error('No se pudieron cargar los casos. Intenta actualizar o iniciar sesión nuevamente.');
+      return response.json();
+    };
+    Promise.all([
+      filtroTipo === 'QUEJA' ? Promise.resolve([]) : cargar(`/api/reportes?${params}`),
+      filtroTipo === 'Todos los tipos' || filtroTipo === 'QUEJA' ? cargar(`/api/quejas?${quejaParams}`) : Promise.resolve([]),
+    ])
+      .then(([reportesData, quejasData]) => {
+        setReportes([
+          ...reportesData.map((r: any) => ({ ...r, tipo_caso: 'REPORTE' })),
+          ...quejasData.map((q: any) => ({ ...q, tipo_caso: 'QUEJA', titulo_asunto: q.descripcion })),
+        ].sort((a, b) => b.created_at.localeCompare(a.created_at)));
       })
-      .catch((err) => console.error(err))
+      .catch((err) => { setReportes([]); setError(err.message); })
       .finally(() => setLoading(false));
   };
 
@@ -69,9 +82,12 @@ export const CasosBandejaView: React.FC<CasosBandejaProps> = ({ onNav }) => {
       <div>
         <h1 className="text-3xl font-extrabold text-[#282521]">Casos</h1>
         <p className="text-sm text-[#6E6B65] mt-1">
-          Datos de demostración · Visibilidad limitada a {carreraSeleccionada?.nombre}
+          Reportes y quejas · Visibilidad limitada a {carreraSeleccionada?.nombre}
         </p>
       </div>
+
+      {error && <p role="alert" className="p-4 bg-red-50 text-red-700 rounded-xl">{error}</p>}
+      <button type="button" onClick={cargarCasos} disabled={loading} className="btn-secondary text-sm">Actualizar casos</button>
 
       {/* Barra de Filtros Fiel a Pág 13 */}
       <form onSubmit={handleBuscarSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -103,6 +119,7 @@ export const CasosBandejaView: React.FC<CasosBandejaProps> = ({ onNav }) => {
             <option value="EN_REVISION">En revisión</option>
             <option value="EN_ATENCION">En atención</option>
             <option value="RESUELTO">Resuelto</option>
+            <option value="CERRADO">Cerrado</option>
           </select>
         </div>
 
@@ -115,6 +132,7 @@ export const CasosBandejaView: React.FC<CasosBandejaProps> = ({ onNav }) => {
             className="select-uptx text-sm"
           >
             <option value="Todos los tipos">Todos los tipos</option>
+            <option value="QUEJA">Queja institucional</option>
             <option value="EQUIPO_DANADO">Equipo dañado</option>
             <option value="MANTENIMIENTO">Mantenimiento</option>
             <option value="FALLA_ELECTRICA">Falla eléctrica</option>
@@ -158,13 +176,14 @@ export const CasosBandejaView: React.FC<CasosBandejaProps> = ({ onNav }) => {
                   return (
                     <tr
                       key={r.id}
-                      onClick={() => onNav('detalle-caso', { id: r.id, folio: r.folio })}
+                      onClick={() => onNav('detalle-caso', { id: r.id, folio: r.folio, tipo_caso: r.tipo_caso })}
                       className="hover:bg-[#FAF8F5] cursor-pointer transition-colors"
                     >
                       <td className="py-4 px-6 font-mono font-bold text-[#282521]">
                         {r.folio}
                       </td>
                       <td className="py-4 px-6 font-bold text-[#282521]">
+                        <span className="block text-xs font-medium text-[#6E6B65] mb-1">{r.tipo_caso === 'QUEJA' ? 'Queja institucional' : 'Reporte'}</span>
                         {r.titulo_asunto}
                       </td>
                       <td className="py-4 px-6">

@@ -67,21 +67,28 @@ router.get('/resumen', (req: Request, res: Response) => {
 
   // 6. Lista de "Prioridad de atención" (Fiel a pág 12 del PDF)
   const prioridadAtencion = db.prepare(`
+    SELECT * FROM (
     SELECT r.id, r.folio, r.titulo_asunto as asunto, r.estado, r.prioridad,
            r.fecha_limite, datetime(r.fecha_limite) < datetime('now') as es_vencido,
-           'REPORTE' as tipo_caso
+           'REPORTE' as tipo_caso, r.created_at
     FROM reportes r
     WHERE r.estado NOT IN ('RESUELTO', 'CERRADO') ${filtroCarrera}
+    UNION ALL
+    SELECT id, folio, descripcion as asunto, estado, prioridad,
+           NULL as fecha_limite, 0 as es_vencido, 'QUEJA' as tipo_caso, created_at
+    FROM quejas
+    WHERE estado NOT IN ('RESUELTA', 'CERRADA') ${filtroCarrera}
+    )
     ORDER BY
       CASE
-        WHEN datetime(r.fecha_limite) < datetime('now') THEN 1
-        WHEN r.prioridad = 'CRITICA' THEN 2
-        WHEN r.prioridad = 'ALTA' THEN 3
+        WHEN es_vencido = 1 THEN 1
+        WHEN prioridad = 'CRITICA' THEN 2
+        WHEN prioridad = 'ALTA' THEN 3
         ELSE 4
       END,
-      r.created_at ASC
+      created_at ASC
     LIMIT 6
-  `).all(...paramsCarrera);
+  `).all(...paramsCarrera, ...paramsCarrera);
 
   // 7. Actividad reciente de bitácora
   const actividadReciente = db.prepare(`

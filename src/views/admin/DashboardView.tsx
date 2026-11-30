@@ -109,7 +109,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNav }) => {
             return (
               <div
                 key={caso.id || idx}
-                onClick={() => onNav('detalle-caso', { folio: caso.folio, id: caso.id })}
+                onClick={() => onNav('detalle-caso', { folio: caso.folio, id: caso.id, tipo_caso: caso.tipo_caso })}
                 className="card-uptx bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#A7250D] cursor-pointer transition-all shadow-xs"
               >
                 <div>
